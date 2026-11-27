@@ -1,0 +1,45 @@
+{
+    "schemaVersion": 1,
+    "id": "${mod_id}",
+    "version": "${mod_version}",
+    "name": "${mod_name}",
+    "description": "EvergreenHUD addon for 1.8.9: NoJumpDelay and FastPlace, with keystrokes that show them like real key presses.",
+    "authors": [
+        "WeGay"
+    ],
+    "contact": {
+        "homepage": "https://github.com/RobBotato/WeTweaks",
+        "sources": "https://github.com/RobBotato/WeTweaks",
+        "issues": "https://github.com/RobBotato/WeTweaks/issues"
+    },
+    "license": "MIT",
+    "icon": "assets/wetweaks/icon.png",
+    "environment": "client",
+    "entrypoints": {
+        "client": [
+            {
+                "value": "dev.wetweaks.client.WeTweaksClient",
+                "adapter": "kotlin"
+            }
+        ]
+    },
+    "mixins": [
+        "${mod_id}.mixins.json",
+        "${mod_id}.evergreenhud.mixins.json"
+    ],
+    "depends": {
+        "minecraft": "${minecraft_version}",
+        "fabricloader": ">=${loader_version}",
+        "fabric-language-kotlin": ">=${flk_version}",
+        "oneconfigv1": ">=${oneconfig_version}",
+        "polycompose": ">=${polycompose_version}",
+        "evergreenhud": "*"
+    },
+    "recommends": {
+        "evergreenhud": "${evergreenhud_range}"
+    },
+    "custom": {
+        "wetweaks:evergreenhud_range": "${evergreenhud_range}",
+        "wetweaks:evergreenhud_label": "${evergreenhud_label}"
+    }
+}

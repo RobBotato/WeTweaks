@@ -1,0 +1,18 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "compatibilityLevel": "${java}",
+  "package": "dev.wetweaks.mixins.evergreenhud",
+  "plugin": "dev.wetweaks.mixins.evergreenhud.EvergreenHudMixinPlugin",
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "client": [
+    "KeystrokesHudSpacebarMixin",
+    "KeystrokesHudFastPlaceCpsMixin",
+    "KeystrokesHudFastPlaceRmbMixin",
+    "CpsHudFastPlaceMixin"
+  ],
+  "mixins": [
+  ]
+}

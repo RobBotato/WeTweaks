@@ -1,0 +1,18 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "compatibilityLevel": "${java}",
+  "package": "dev.wetweaks.mixins",
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "client": [
+    "LivingEntityNoJumpDelayMixin",
+    "LivingEntityJumpShadowMixin",
+    "MinecraftFastPlaceMixin",
+    "EntityAccessor",
+    "GameRendererLandingDebugMixin"
+  ],
+  "mixins": [
+  ]
+}

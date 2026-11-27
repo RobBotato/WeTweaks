@@ -1,0 +1,24 @@
+tiny	2	0	intermediary	named
+c	net/minecraft/unmapped/C_32594356	net/minecraft/core/BlockPos
+c	net/minecraft/unmapped/C_23708450	net/minecraft/client/KeyMapping
+	m	()Z	m_70603120	isDown
+c	net/minecraft/unmapped/C_76792751	net/minecraft/client/Options
+	f	Lnet/minecraft/unmapped/C_23708450;	f_94470987	keyJump
+	f	Lnet/minecraft/unmapped/C_23708450;	f_49149367	keyUse
+	f	Lnet/minecraft/unmapped/C_23708450;	f_50204069	keySprint
+c	net/minecraft/unmapped/C_42232651	net/minecraft/world/entity/Entity
+	f	D	f_09368719	xo
+	f	D	f_93723721	yo
+	f	D	f_84066837	zo
+	f	F	f_80130373	yRot
+	m	()Lnet/minecraft/unmapped/C_82690114;	m_41837471	getBoundingBox
+c	net/minecraft/unmapped/C_74425583	net/minecraft/world/entity/LivingEntity
+c	net/minecraft/unmapped/C_40996800	net/minecraft/world/entity/player/Player
+	m	()Lnet/minecraft/unmapped/C_21828899;	m_78327552	getFoodData
+c	net/minecraft/unmapped/C_57778754	net/minecraft/client/player/LocalPlayer
+c	net/minecraft/unmapped/C_64041439	net/minecraft/world/level/Level
+c	net/minecraft/unmapped/C_82690114	net/minecraft/world/phys/AABB
+	m	(DDD)Lnet/minecraft/unmapped/C_82690114;	m_92810883	expandTowards
+	m	(DDD)Lnet/minecraft/unmapped/C_82690114;	m_76425512	inflate
+c	net/minecraft/unmapped/C_81592558	net/minecraft/world/level/block/Block
+c	net/minecraft/unmapped/C_67691656	net/minecraft/world/level/block/VineBlock
