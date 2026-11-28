@@ -9,3 +9,4 @@ out/
 libs/*.jar
 *.log
 test-builds/
+CLAUDE.md
