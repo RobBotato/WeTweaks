@@ -66,7 +66,7 @@ public final class NjdSpacebar {
         boolean jumped = NjdRepressDisplay.consumeJumped();
         LocalPlayer player = Minecraft.getInstance().player;
         boolean jumpHeld = player != null && player.input != null && player.input.jumping;
-        if (!WeTweaksConfig.INSTANCE.getNoJumpDelay() || !jumpHeld) {
+        if (!WeTweaksConfig.NoJumpDelay.INSTANCE.getEnabled() || !jumpHeld) {
             latest = null;
             reset();
             return;
@@ -154,11 +154,11 @@ public final class NjdSpacebar {
      * @param realTarget what EvergreenHUD computed from the real key (1 = held)
      */
     public static float displayTarget(float realTarget) {
-        if (realTarget <= 0f || !WeTweaksConfig.INSTANCE.getNoJumpDelay()) return realTarget;
+        if (realTarget <= 0f || !WeTweaksConfig.NoJumpDelay.INSTANCE.getEnabled()) return realTarget;
         return switch (show) {
             case PRESSED -> 1f;
             case RELEASED -> 0f;
-            case TAP -> System.nanoTime() - jumpNanos < WeTweaksConfig.INSTANCE.getTapPulseMs() * 1_000_000L ? 1f : 0f;
+            case TAP -> System.nanoTime() - jumpNanos < WeTweaksConfig.NoJumpDelay.INSTANCE.getTapPulseMs() * 1_000_000L ? 1f : 0f;
             case DEFER -> NjdRepressDisplay.showRelease() ? 0f : realTarget;
         };
     }

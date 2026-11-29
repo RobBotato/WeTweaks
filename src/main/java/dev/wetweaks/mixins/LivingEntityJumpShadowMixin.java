@@ -30,7 +30,7 @@ public abstract class LivingEntityJumpShadowMixin {
         if ((Object) this != Minecraft.getInstance().player) return;
         Entity self = (Entity) (Object) this;
         NjdRepressDisplay.onLocalPlayerTick(
-                WeTweaksConfig.INSTANCE.getNoJumpDelay(),
+                WeTweaksConfig.NoJumpDelay.INSTANCE.getEnabled(),
                 this.jumping,
                 this.jumpingCooldown == 10,
                 self.onGround,

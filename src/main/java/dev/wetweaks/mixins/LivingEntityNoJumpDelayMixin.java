@@ -30,7 +30,7 @@ public abstract class LivingEntityNoJumpDelayMixin {
 
     @Inject(method = "mobTick", at = @At("HEAD"))
     private void wetweaks$noJumpDelay(CallbackInfo ci) {
-        if (WeTweaksConfig.INSTANCE.getNoJumpDelay() && (Object) this == Minecraft.getInstance().player) {
+        if (WeTweaksConfig.NoJumpDelay.INSTANCE.getEnabled() && (Object) this == Minecraft.getInstance().player) {
             this.jumpingCooldown = 0;
         }
     }

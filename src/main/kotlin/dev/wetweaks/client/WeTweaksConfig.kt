@@ -1,17 +1,28 @@
 package dev.wetweaks.client
 
+import dev.wetweaks.client.onlyplace.SpotListVisualizer
 import org.polyfrost.oneconfig.api.config.v1.Config
+import org.polyfrost.oneconfig.api.config.v1.Properties
+import org.polyfrost.oneconfig.api.config.v1.annotations.Accordion
+import org.polyfrost.oneconfig.api.config.v1.annotations.Dropdown
 import org.polyfrost.oneconfig.api.config.v1.annotations.Info
 import org.polyfrost.oneconfig.api.config.v1.annotations.Keybind
+import org.polyfrost.oneconfig.api.config.v1.annotations.Primary
 import org.polyfrost.oneconfig.api.config.v1.annotations.Slider
 import org.polyfrost.oneconfig.api.config.v1.annotations.Switch
+import org.polyfrost.oneconfig.api.platform.v1.Platform
 import org.polyfrost.oneconfig.api.ui.v1.keybind.BindNotInScreen
 import org.polyfrost.oneconfig.api.ui.v1.keybind.KeybindHelper
 import org.polyfrost.oneconfig.api.ui.v1.keybind.KeybindManager
 import org.polyfrost.oneconfig.api.ui.v1.keybind.OneConfigKeybind
-import org.polyfrost.oneconfig.api.platform.v1.Platform
 
-/** WeTweaks's own OneConfig card. Mixins read these values directly. */
+/**
+ * WeTweaks's own OneConfig card. Each feature is a dropdown (accordion) with its on/off switch in
+ * the header. Mixins read the values directly, e.g. `WeTweaksConfig.FastPlace.INSTANCE.getEnabled()`.
+ *
+ * The nested objects keep their values in static fields (Kotlin objects), so the instance OneConfig
+ * creates for each accordion and our own `INSTANCE` read and write the same values.
+ */
 object WeTweaksConfig : Config("wetweaks.json", "assets/wetweaks/icon.png", "WeTweaks", Category.QOL) {
 
     // Shown at the top of the card only when the installed EvergreenHUD isn't supported by this
@@ -23,57 +34,99 @@ object WeTweaksConfig : Config("wetweaks.json", "assets/wetweaks/icon.png", "WeT
     )
     var compatibilityWarning = false
 
-    @Switch(
-        title = "NoJumpDelay",
-        description = "Removes the 10-tick jump delay while jump is held, so you jump again as soon as you land.",
-        subcategory = "NoJumpDelay",
-    )
-    var noJumpDelay = false
+    @Accordion(title = "NoJumpDelay", subcategory = "Features", collapsed = true)
+    object NoJumpDelay {
+        @Primary
+        @Switch(
+            title = "NoJumpDelay",
+            description = "Removes the 10-tick jump delay while jump is held, so you jump again as soon as you land.",
+        )
+        var enabled = false
 
-    @Keybind(title = "NoJumpDelay Toggle Key", description = "Turns NoJumpDelay on or off.", subcategory = "NoJumpDelay")
-    var noJumpDelayKey: OneConfigKeybind = KeybindHelper.builder().key(Platform.compatibility().keys().keyB).build()
+        @Keybind(title = "Toggle Key", description = "Turns NoJumpDelay on or off.")
+        var toggleKey: OneConfigKeybind = KeybindHelper.builder().key(Platform.compatibility().keys().keyB).build()
 
-    @Slider(
-        title = "Tap Pulse Duration (ms)",
-        description = "With NoJumpDelay on, how long the spacebar flashes per jump in tapped mode (headhits, slab boosts).",
-        min = 0F, max = 100F, step = 1F,
-        subcategory = "NoJumpDelay",
-    )
-    var tapPulseMs = 75
+        @Slider(
+            title = "Tap Pulse Duration (ms)",
+            description = "How long the spacebar flashes per jump in tapped mode (headhits, slab boosts).",
+            min = 0F, max = 100F, step = 1F,
+        )
+        var tapPulseMs = 75
 
-    @Switch(
-        title = "FastPlace",
-        description = "Removes the 4-tick right-click delay while right-click is held, so a block is placed every tick.",
-        subcategory = "FastPlace",
-    )
-    var fastPlace = false
+        @Switch(
+            title = "Debug: Predicted Landing Box",
+            description = "While NoJumpDelay is on and jump is held, outlines where you're predicted to land. " +
+                "Magenta normally, yellow if the jump after that landing is 3 ticks or shorter.",
+        )
+        var debugLandingBox = false
+    }
 
-    @Keybind(title = "FastPlace Toggle Key", description = "Turns FastPlace on or off.", subcategory = "FastPlace")
-    var fastPlaceKey: OneConfigKeybind = KeybindHelper.builder().key(Platform.compatibility().keys().keyQ).build()
+    @Accordion(title = "FastPlace", subcategory = "Features", collapsed = true)
+    object FastPlace {
+        @Primary
+        @Switch(
+            title = "FastPlace",
+            description = "Removes the 4-tick right-click delay while right-click is held, so a block is placed every tick.",
+        )
+        var enabled = false
 
-    @Slider(
-        title = "FastPlace CPS",
-        description = "Right-click CPS EvergreenHUD shows while FastPlace is placing. See FastPlace CPS Margin for the flicker.",
-        min = 1F, max = 100F, step = 1F,
-        subcategory = "FastPlace",
-    )
-    var fastPlaceCps = 25
+        @Keybind(title = "Toggle Key", description = "Turns FastPlace on or off.")
+        var toggleKey: OneConfigKeybind = KeybindHelper.builder().key(Platform.compatibility().keys().keyQ).build()
 
-    @Slider(
-        title = "FastPlace CPS Margin",
-        description = "How far each tick's simulated clicks may land above or below FastPlace CPS (AutoKeystrokes used 2).",
-        min = 10F, max = 30F, step = 1F,
-        subcategory = "FastPlace",
-    )
-    var fastPlaceCpsMargin = 20
+        @Slider(
+            title = "CPS",
+            description = "Right-click CPS EvergreenHUD shows while FastPlace is placing. See CPS Margin for the flicker.",
+            min = 1F, max = 100F, step = 1F,
+        )
+        var cps = 25
 
-    @Switch(
-        title = "Debug: Predicted Landing Box",
-        description = "While NoJumpDelay is on and jump is held, outlines where you're predicted to land. " +
-            "Magenta normally, yellow if the jump after that landing is 3 ticks or shorter.",
-        subcategory = "Debug",
-    )
-    var debugLandingBox = false
+        @Slider(
+            title = "CPS Margin",
+            description = "How far each tick's simulated clicks may land above or below CPS.",
+            min = 10F, max = 30F, step = 1F,
+        )
+        var cpsMargin = 20
+    }
+
+    @Accordion(title = "OnlyPlace", subcategory = "Features", collapsed = true)
+    object OnlyPlace {
+        @Primary
+        @Switch(
+            title = "OnlyPlace",
+            description = "Blocks can only be placed into the spots listed below. Every other right-click works as normal.",
+        )
+        var enabled = false
+
+        @Keybind(title = "Toggle Key", description = "Turns OnlyPlace on or off. No key by default.")
+        var toggleKey: OneConfigKeybind = KeybindHelper.builder().build()
+
+        @Keybind(
+            title = "Edit Key",
+            description = "Turns edit mode on or off. In edit mode, left-click a block to add or remove a spot.",
+        )
+        var editKey: OneConfigKeybind = KeybindHelper.builder().key(Platform.compatibility().keys().keyK).build()
+
+        @Dropdown(
+            title = "Edit Click Adds",
+            description = "What a left-click in edit mode adds or removes.",
+            options = ["The spot in front of the face", "The block you hit"],
+        )
+        var editTarget = 0
+
+        @Switch(
+            title = "Show Highlights While Not Editing",
+            description = "Keep the red spot boxes visible while OnlyPlace is on. Edit mode always shows them.",
+        )
+        var showHighlights = false
+
+        @Slider(
+            title = "New Spot Press Length (ms)",
+            description = "Press length a new spot starts with: how long the right-click key lights up on the " +
+                "keystrokes display when a block lands there (OnlyPlace without FastPlace).",
+            min = 0F, max = 2000F, step = 5F,
+        )
+        var newSpotPressMs = 50
+    }
 
     // The @Keybind fields above only store which key is chosen. The keybinds that actually toggle
     // are separate ones registered from them (same pattern as PolySprint), re-registered whenever
@@ -84,10 +137,14 @@ object WeTweaksConfig : Config("wetweaks.json", "assets/wetweaks/icon.png", "WeT
     @Transient
     private var registeredFastPlaceKey: OneConfigKeybind? = null
 
+    @Transient
+    private var registeredOnlyPlaceKey: OneConfigKeybind? = null
+
     init {
         hideIf("compatibilityWarning") { EvergreenCompat.warning() == null }
-        addCallback("noJumpDelayKey") { registeredNjdKey = register(registeredNjdKey, noJumpDelayKey, "noJumpDelay") }
-        addCallback("fastPlaceKey") { registeredFastPlaceKey = register(registeredFastPlaceKey, fastPlaceKey, "fastPlace") }
+        addCallback("NoJumpDelay.toggleKey") { registerNjdKey() }
+        addCallback("FastPlace.toggleKey") { registerFastPlaceKey() }
+        addCallback("OnlyPlace.toggleKey") { registerOnlyPlaceKey() }
     }
 
     override fun initialize(isProfileSwitch: Boolean) {
@@ -102,23 +159,51 @@ object WeTweaksConfig : Config("wetweaks.json", "assets/wetweaks/icon.png", "WeT
                 warning.addMetadata("description", text)
             }
         }
-        registeredNjdKey = register(registeredNjdKey, noJumpDelayKey, "noJumpDelay")
-        registeredFastPlaceKey = register(registeredFastPlaceKey, fastPlaceKey, "fastPlace")
+        addSpotList()
+        registerNjdKey()
+        registerFastPlaceKey()
+        registerOnlyPlaceKey()
     }
 
-    private fun register(previous: OneConfigKeybind?, chosen: OneConfigKeybind, switchId: String): OneConfigKeybind? {
+    /**
+     * The OnlyPlace spot list: one full-width row at the bottom of the OnlyPlace dropdown, drawn by
+     * our own visualizer. Not a saved option (spots live in their own file, see OnlyPlaceSpots).
+     */
+    private fun addSpotList() {
+        val onlyPlace = tree?.getChild("OnlyPlace") ?: return
+        if (onlyPlace.get("spots") != null) return
+        val list = Properties.dummy("spots", "Spots", null)
+        list.addMetadata("visualizer", SpotListVisualizer)
+        list.addMetadata("fullWidth", true)
+        list.addMetadata("hideLabel", true)
+        onlyPlace.put(list)
+    }
+
+    private fun registerNjdKey() {
+        registeredNjdKey = register(registeredNjdKey, NoJumpDelay.toggleKey, "NoJumpDelay.enabled")
+    }
+
+    private fun registerFastPlaceKey() {
+        registeredFastPlaceKey = register(registeredFastPlaceKey, FastPlace.toggleKey, "FastPlace.enabled")
+    }
+
+    private fun registerOnlyPlaceKey() {
+        registeredOnlyPlaceKey = register(registeredOnlyPlaceKey, OnlyPlace.toggleKey, "OnlyPlace.enabled")
+    }
+
+    private fun register(previous: OneConfigKeybind?, chosen: OneConfigKeybind, switchPath: String): OneConfigKeybind? {
         previous?.let { KeybindManager.unregister(it) }
         if (!chosen.isBound) return null
         val bind = BindNotInScreen(chosen.keyCodes, chosen.mouseBtns, chosen.mods, chosen.durationNanos) { pressed ->
-            if (pressed) toggle(switchId)
+            if (pressed) toggle(switchPath)
             true
         }
         return KeybindManager.register(bind)
     }
 
     /** Flips a switch through its config property, so the WeTweaks card updates and the change is saved. */
-    private fun toggle(switchId: String) {
-        val prop = getProperty(switchId) ?: return
+    private fun toggle(switchPath: String) {
+        val prop = getProperty(switchPath) ?: return
         prop.setAs(!(prop.getAs<Boolean>()))
         save()
     }

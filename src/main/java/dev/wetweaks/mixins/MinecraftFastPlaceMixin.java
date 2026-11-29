@@ -28,7 +28,7 @@ public abstract class MinecraftFastPlaceMixin {
 
     @Inject(method = "tick", at = @At("HEAD"))
     private void wetweaks$fastPlace(CallbackInfo ci) {
-        if (WeTweaksConfig.INSTANCE.getFastPlace()) {
+        if (WeTweaksConfig.FastPlace.INSTANCE.getEnabled()) {
             this.useKeyCooldown = 0;
         }
     }

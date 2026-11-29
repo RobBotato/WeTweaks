@@ -1,5 +1,6 @@
 package dev.wetweaks.client
 
+import dev.wetweaks.client.onlyplace.OnlyPlaceSpots
 import dev.wetweaks.client.predict.NjdSpacebar
 import net.fabricmc.api.ClientModInitializer
 import org.polyfrost.oneconfig.api.event.v1.eventHandler
@@ -10,6 +11,7 @@ object WeTweaksClient : ClientModInitializer {
     private val LOGGER = LoggerFactory.getLogger("WeTweaks")
 
     override fun onInitializeClient() {
+        OnlyPlaceSpots.load()
         WeTweaksConfig.preload()
         FastPlaceCps.initialize()
         eventHandler { _: TickEvent.End -> NjdSpacebar.onClientTick() }

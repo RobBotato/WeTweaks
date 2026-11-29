@@ -19,7 +19,7 @@ public final class LandingDebug {
 
     /** Called from the world render pass, camera transform still applied. */
     public static void render(float tickDelta) {
-        if (!WeTweaksConfig.INSTANCE.getDebugLandingBox()) return;
+        if (!WeTweaksConfig.NoJumpDelay.INSTANCE.getDebugLandingBox()) return;
         JumpPredictor.Prediction p = NjdSpacebar.latestPrediction();
         if (p == null || p.landingSurface() == null) return;
         LocalPlayer cam = Minecraft.getInstance().player;

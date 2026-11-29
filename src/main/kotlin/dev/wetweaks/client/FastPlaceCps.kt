@@ -34,9 +34,9 @@ object FastPlaceCps {
     private fun tick() {
         val mc = Minecraft.getInstance()
         val player = mc.player
-        val placing = WeTweaksConfig.fastPlace && player != null && mc.screen == null &&
+        val placing = WeTweaksConfig.FastPlace.enabled && player != null && mc.screen == null &&
             mc.options.keyUse.isDown && !player.hasItemInUse()
-        if (!WeTweaksConfig.fastPlace) {
+        if (!WeTweaksConfig.FastPlace.enabled) {
             clicks.clear()
             accumulator = 0.0
             beatNanos = 0L
@@ -49,8 +49,8 @@ object FastPlaceCps {
         }
         val now = System.nanoTime()
         beatNanos = now
-        val target = WeTweaksConfig.fastPlaceCps.toDouble()
-        val margin = WeTweaksConfig.fastPlaceCpsMargin.toDouble()
+        val target = WeTweaksConfig.FastPlace.cps.toDouble()
+        val margin = WeTweaksConfig.FastPlace.cpsMargin.toDouble()
         accumulator += ((target - margin) + Math.random() * 2.0 * margin) / 20.0
         while (accumulator >= 1.0) {
             clicks.add(now)
@@ -69,7 +69,7 @@ object FastPlaceCps {
      */
     @JvmStatic
     fun activeClicks(): ArrayList<Long>? {
-        if (!WeTweaksConfig.fastPlace) return null
+        if (!WeTweaksConfig.FastPlace.enabled) return null
         prune()
         return if (clicks.isEmpty()) null else clicks
     }
@@ -82,7 +82,7 @@ object FastPlaceCps {
     @JvmStatic
     fun rmbStrobe(): Boolean? {
         val beat = beatNanos
-        if (beat == 0L || !WeTweaksConfig.fastPlace) return null
+        if (beat == 0L || !WeTweaksConfig.FastPlace.enabled) return null
         val since = System.nanoTime() - beat
         if (since > 100_000_000L) return null // no placing tick for 2 ticks: treat as stopped
         return since < 25_000_000L
