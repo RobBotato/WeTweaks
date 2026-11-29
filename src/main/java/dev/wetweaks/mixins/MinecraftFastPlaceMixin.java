@@ -1,6 +1,7 @@
 package dev.wetweaks.mixins;
 
 import dev.wetweaks.client.WeTweaksConfig;
+import dev.wetweaks.client.onlyplace.OnlyPlaceGate;
 import net.minecraft.client.Minecraft;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -20,6 +21,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  *
  * Zeroing the cooldown at the start of tick() makes the held-right-click repeat fire every tick
  * instead of every 4th. Separate clicks don't check the cooldown, so only holding is affected.
+ *
+ * OnlyPlace without FastPlace does the same, but only while aiming a placeable at a listed spot,
+ * so other held right-clicks (snowballs, eggs, ...) keep vanilla's 4-tick repeat.
  */
 @Mixin(Minecraft.class)
 public abstract class MinecraftFastPlaceMixin {
@@ -28,7 +32,8 @@ public abstract class MinecraftFastPlaceMixin {
 
     @Inject(method = "tick", at = @At("HEAD"))
     private void wetweaks$fastPlace(CallbackInfo ci) {
-        if (WeTweaksConfig.FastPlace.INSTANCE.getEnabled()) {
+        if (WeTweaksConfig.FastPlace.INSTANCE.getEnabled()
+                || (WeTweaksConfig.OnlyPlace.INSTANCE.getEnabled() && OnlyPlaceGate.aimingAtListedSpot())) {
             this.useKeyCooldown = 0;
         }
     }

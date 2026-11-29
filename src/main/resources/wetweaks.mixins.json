@@ -11,7 +11,8 @@
     "LivingEntityJumpShadowMixin",
     "MinecraftFastPlaceMixin",
     "EntityAccessor",
-    "GameRendererLandingDebugMixin"
+    "GameRendererLandingDebugMixin",
+    "ClientPlayerInteractionManagerOnlyPlaceMixin"
   ],
   "mixins": [
   ]
