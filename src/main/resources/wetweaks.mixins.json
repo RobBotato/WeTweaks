@@ -12,7 +12,8 @@
     "MinecraftFastPlaceMixin",
     "EntityAccessor",
     "GameRendererLandingDebugMixin",
-    "ClientPlayerInteractionManagerOnlyPlaceMixin"
+    "ClientPlayerInteractionManagerOnlyPlaceMixin",
+    "MinecraftOnlyPlaceEditMixin"
   ],
   "mixins": [
   ]

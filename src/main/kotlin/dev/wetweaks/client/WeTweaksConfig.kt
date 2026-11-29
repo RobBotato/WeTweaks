@@ -1,5 +1,6 @@
 package dev.wetweaks.client
 
+import dev.wetweaks.client.onlyplace.OnlyPlaceEdit
 import dev.wetweaks.client.onlyplace.SpotListVisualizer
 import org.polyfrost.oneconfig.api.config.v1.Config
 import org.polyfrost.oneconfig.api.config.v1.Properties
@@ -108,8 +109,9 @@ object WeTweaksConfig : Config("wetweaks.json", "assets/wetweaks/icon.png", "WeT
 
         @Dropdown(
             title = "Edit Click Adds",
-            description = "What a left-click in edit mode adds or removes.",
-            options = ["The spot in front of the face", "The block you hit"],
+            description = "What a left-click in edit mode adds or removes. \"Where a block would go\" is the " +
+                "block in front of the face you click (or the block itself if it can be replaced, like tall grass).",
+            options = ["Where a block would go", "The block you hit"],
         )
         var editTarget = 0
 
@@ -140,7 +142,11 @@ object WeTweaksConfig : Config("wetweaks.json", "assets/wetweaks/icon.png", "WeT
     @Transient
     private var registeredOnlyPlaceKey: OneConfigKeybind? = null
 
+    @Transient
+    private var registeredEditKey: OneConfigKeybind? = null
+
     init {
+        addCallback("OnlyPlace.editKey") { registerEditKey() }
         hideIf("compatibilityWarning") { EvergreenCompat.warning() == null }
         addCallback("NoJumpDelay.toggleKey") { registerNjdKey() }
         addCallback("FastPlace.toggleKey") { registerFastPlaceKey() }
@@ -163,6 +169,7 @@ object WeTweaksConfig : Config("wetweaks.json", "assets/wetweaks/icon.png", "WeT
         registerNjdKey()
         registerFastPlaceKey()
         registerOnlyPlaceKey()
+        registerEditKey()
     }
 
     /**
@@ -191,11 +198,18 @@ object WeTweaksConfig : Config("wetweaks.json", "assets/wetweaks/icon.png", "WeT
         registeredOnlyPlaceKey = register(registeredOnlyPlaceKey, OnlyPlace.toggleKey, "OnlyPlace.enabled")
     }
 
-    private fun register(previous: OneConfigKeybind?, chosen: OneConfigKeybind, switchPath: String): OneConfigKeybind? {
+    private fun registerEditKey() {
+        registeredEditKey = register(registeredEditKey, OnlyPlace.editKey) { OnlyPlaceEdit.toggle() }
+    }
+
+    private fun register(previous: OneConfigKeybind?, chosen: OneConfigKeybind, switchPath: String): OneConfigKeybind? =
+        register(previous, chosen) { toggle(switchPath) }
+
+    private fun register(previous: OneConfigKeybind?, chosen: OneConfigKeybind, onPress: () -> Unit): OneConfigKeybind? {
         previous?.let { KeybindManager.unregister(it) }
         if (!chosen.isBound) return null
         val bind = BindNotInScreen(chosen.keyCodes, chosen.mouseBtns, chosen.mods, chosen.durationNanos) { pressed ->
-            if (pressed) toggle(switchPath)
+            if (pressed) onPress()
             true
         }
         return KeybindManager.register(bind)
