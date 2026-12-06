@@ -1,5 +1,6 @@
 package dev.wetweaks.client
 
+import dev.wetweaks.client.onlyplace.OnlyPlaceDisplay
 import dev.wetweaks.client.onlyplace.OnlyPlaceSpots
 import dev.wetweaks.client.predict.NjdSpacebar
 import net.fabricmc.api.ClientModInitializer
@@ -13,6 +14,8 @@ object WeTweaksClient : ClientModInitializer {
     override fun onInitializeClient() {
         OnlyPlaceSpots.load()
         WeTweaksConfig.preload()
+        // OnlyPlaceDisplay first: FastPlaceCps reads its blocking state in the same tick.
+        OnlyPlaceDisplay.initialize()
         FastPlaceCps.initialize()
         eventHandler { _: TickEvent.End -> NjdSpacebar.onClientTick() }
         LOGGER.info("WeTweaks loaded")

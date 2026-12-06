@@ -13,7 +13,9 @@
     "EntityAccessor",
     "GameRendererLandingDebugMixin",
     "ClientPlayerInteractionManagerOnlyPlaceMixin",
-    "MinecraftOnlyPlaceEditMixin"
+    "MinecraftOnlyPlaceEditMixin",
+    "ModernIceFrictionMixin",
+    "ModernIceSupportMixin"
   ],
   "mixins": [
   ]

@@ -124,13 +124,16 @@ object OnlyPlaceSpots {
         changed()
     }
 
-    /** Adds a spot at the block the player's feet are in. Returns whether one was added. */
+    /**
+     * Adds a spot at the block the player is standing on (just under the feet, so a slab or snow
+     * layer counts as itself). Returns whether one was added.
+     */
     fun addAtPlayer(pressMs: Int): Boolean {
         val world = currentWorld() ?: return false
         val player = Minecraft.getInstance().player ?: return false
         return add(
             world,
-            floor(player.x).toInt(), floor(player.y).toInt(), floor(player.z).toInt(),
+            floor(player.x).toInt(), floor(player.y - 0.001).toInt(), floor(player.z).toInt(),
             player.dimension, pressMs,
         )
     }

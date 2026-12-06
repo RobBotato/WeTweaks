@@ -121,6 +121,14 @@ object WeTweaksConfig : Config("wetweaks.json", "assets/wetweaks/icon.png", "WeT
         )
         var showHighlights = false
 
+        @Switch(
+            title = "Predict Spots As Placed",
+            description = "NoJumpDelay's jump prediction treats every empty spot on the list as a normal full block, " +
+                "as if you'd already placed it. Spots that already hold a block use that block. Works even " +
+                "while OnlyPlace is off.",
+        )
+        var predictSpotsPlaced = false
+
         @Slider(
             title = "New Spot Press Length (ms)",
             description = "Press length a new spot starts with: how long the right-click key lights up on the " +
@@ -128,6 +136,17 @@ object WeTweaksConfig : Config("wetweaks.json", "assets/wetweaks/icon.png", "WeT
             min = 0F, max = 2000F, step = 5F,
         )
         var newSpotPressMs = 50
+    }
+
+    @Accordion(title = "Modern Ice", subcategory = "Features", collapsed = true)
+    object ModernIce {
+        @Primary
+        @Switch(
+            title = "Modern Ice",
+            description = "Ice and packed ice keep their slipperiness at block edges and corners, like in 1.20 and " +
+                "newer: friction comes from the block you're actually standing on, not the one under your centre.",
+        )
+        var enabled = false
     }
 
     // The @Keybind fields above only store which key is chosen. The keybinds that actually toggle

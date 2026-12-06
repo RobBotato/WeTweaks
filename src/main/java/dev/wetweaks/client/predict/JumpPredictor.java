@@ -1,7 +1,14 @@
 package dev.wetweaks.client.predict;
 
+import dev.wetweaks.client.ice.ModernIcePhysics;
 import dev.wetweaks.mixins.EntityAccessor;
+import dev.wetweaks.client.WeTweaksConfig;
+import dev.wetweaks.client.onlyplace.OnlyPlaceSpots;
+import dev.wetweaks.client.onlyplace.Spot;
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import net.minecraft.block.CobwebBlock;
 import net.minecraft.block.FenceBlock;
 import net.minecraft.block.FenceGateBlock;
@@ -109,6 +116,13 @@ public final class JumpPredictor {
         private boolean sprinting;
         private float speedInAir;
         private boolean inCobweb;
+        /** Modern Ice's supporting-block memory, stepped with the sim; null when Modern Ice is off. */
+        private ModernIcePhysics.Support iceSupport;
+        /**
+         * Empty OnlyPlace spots treated as normal full blocks ("Predict Spots As Placed"); empty when
+         * that's off. Spots the player overlaps are left out (nothing could be placed there).
+         */
+        private final Set<BlockPos> filled = new HashSet<>();
 
         boolean aborted;
         /** Surface currently stood on, found when a move lands; cleared once airborne. */
@@ -153,6 +167,16 @@ public final class JumpPredictor {
             this.sprinting = sprintingNow;
             this.speedInAir = p.speedInAir;
             this.inCobweb = ((EntityAccessor) p).wetweaks$isInCobweb();
+            this.iceSupport = ModernIcePhysics.appliesTo(p) ? ModernIcePhysics.state(world).copy() : null;
+            if (WeTweaksConfig.OnlyPlace.INSTANCE.getPredictSpotsPlaced()) {
+                for (Spot s : OnlyPlaceSpots.INSTANCE.spotsHere()) {
+                    if (s.getDimension() != p.dimension) continue;
+                    BlockPos pos = new BlockPos(s.getX(), s.getY(), s.getZ());
+                    if (!world.getBlockState(pos).getBlock().canBeReplaced(world, pos)) continue;
+                    if (intersects(pos, box)) continue;
+                    filled.add(pos);
+                }
+            }
         }
 
         /** One full player tick. Returns true if the jump fired on this tick. */
@@ -217,7 +241,27 @@ public final class JumpPredictor {
 
         private float slipperinessBelow() {
             BlockPos pos = new BlockPos(MathHelper.floor(x), MathHelper.floor(box.minY) - 1, MathHelper.floor(z));
-            return world.getBlockState(pos).getBlock().slipperiness;
+            float vanilla = filled.contains(pos) ? ModernIcePhysics.NORMAL : world.getBlockState(pos).getBlock().slipperiness;
+            // Modern Ice: the same supporting-block lookup the real movement uses.
+            return iceSupport == null ? vanilla : ModernIcePhysics.pick(world, iceSupport, x, y, z, vanilla, filled);
+        }
+
+        /** Level.getCollisions, plus a full-block box for each filled spot touching {@code area}. */
+        private List<AABB> collisions(AABB area) {
+            List<AABB> list = world.getCollisions(player, area);
+            if (filled.isEmpty()) return list;
+            list = new ArrayList<>(list);
+            for (BlockPos f : filled) {
+                if (intersects(f, area)) {
+                    list.add(new AABB(f.getX(), f.getY(), f.getZ(), f.getX() + 1, f.getY() + 1, f.getZ() + 1));
+                }
+            }
+            return list;
+        }
+
+        private static boolean intersects(BlockPos f, AABB a) {
+            return f.getX() + 1 > a.minX && f.getX() < a.maxX && f.getY() + 1 > a.minY && f.getY() < a.maxY
+                    && f.getZ() + 1 > a.minZ && f.getZ() < a.maxZ;
         }
 
         /** Entity.updateVelocity [moveFlying]. */
@@ -251,15 +295,15 @@ public final class JumpPredictor {
             boolean sneakClip = onGround && sneaking;
             if (sneakClip) {
                 double step = 0.05;
-                while (dx != 0.0 && world.getCollisions(player, box.moved(dx, -1.0, 0.0)).isEmpty()) {
+                while (dx != 0.0 && collisions(box.moved(dx, -1.0, 0.0)).isEmpty()) {
                     dx = shrink(dx, step);
                     wantX = dx;
                 }
-                while (dz != 0.0 && world.getCollisions(player, box.moved(0.0, -1.0, dz)).isEmpty()) {
+                while (dz != 0.0 && collisions(box.moved(0.0, -1.0, dz)).isEmpty()) {
                     dz = shrink(dz, step);
                     wantZ = dz;
                 }
-                while (dx != 0.0 && dz != 0.0 && world.getCollisions(player, box.moved(dx, -1.0, dz)).isEmpty()) {
+                while (dx != 0.0 && dz != 0.0 && collisions(box.moved(dx, -1.0, dz)).isEmpty()) {
                     dx = shrink(dx, step);
                     wantX = dx;
                     dz = shrink(dz, step);
@@ -267,7 +311,7 @@ public final class JumpPredictor {
                 }
             }
 
-            List<AABB> list = world.getCollisions(player, box.expandTowards(dx, dy, dz));
+            List<AABB> list = collisions(box.expandTowards(dx, dy, dz));
             AABB original = box;
 
             // Y first, against the footprint the tick started with. On an edge landing this is the
@@ -293,7 +337,7 @@ public final class JumpPredictor {
                 dx = wantX;
                 dy = stepHeight;
                 dz = wantZ;
-                List<AABB> list2 = world.getCollisions(player, box.expandTowards(dx, dy, dz));
+                List<AABB> list2 = collisions(box.expandTowards(dx, dy, dz));
 
                 // Variant A: rise measured against the box swept horizontally.
                 AABB a = box;
@@ -349,6 +393,7 @@ public final class JumpPredictor {
             }
 
             // setPositionFromShape
+            double startX = x, startZ = z;
             x = (box.minX + box.maxX) / 2.0;
             y = box.minY;
             z = (box.minZ + box.maxZ) / 2.0;
@@ -359,8 +404,9 @@ public final class JumpPredictor {
 
             // Block under the feet, as vanilla picks it (fences/walls count from below).
             BlockPos feet = new BlockPos(MathHelper.floor(x), MathHelper.floor(y - 0.2F), MathHelper.floor(z));
-            Block block = world.getBlockState(feet).getBlock();
-            if (block.getMaterial() == Material.AIR) {
+            // A filled spot is a normal block (null here: not slime, not a fence).
+            Block block = filled.contains(feet) ? null : world.getBlockState(feet).getBlock();
+            if (block != null && block.getMaterial() == Material.AIR && !filled.contains(feet.down())) {
                 Block below = world.getBlockState(feet.down()).getBlock();
                 if (below instanceof FenceBlock || below instanceof WallBlock || below instanceof FenceGateBlock) {
                     block = below;
@@ -387,6 +433,9 @@ public final class JumpPredictor {
             }
 
             checkBlockCollisions();
+
+            // Modern Ice: Entity.checkSupportingBlock at the end of the move.
+            if (iceSupport != null) iceSupport.update(world, player, box, onGround, x, y, z, x - startX, z - startZ, filled);
 
             if (onGround && landingSurface == null) landingSurface = yStop != null ? yStop : findSurface();
             else if (!onGround) landingSurface = null;
@@ -424,7 +473,7 @@ public final class JumpPredictor {
          * under the current footprint with its top at the feet and the most overlap.
          */
         private AABB findSurface() {
-            List<AABB> below = world.getCollisions(player, box.expandTowards(0.0, -0.01, 0.0));
+            List<AABB> below = collisions(box.expandTowards(0.0, -0.01, 0.0));
             AABB best = null;
             double bestArea = 0.0;
             for (AABB c : below) {

@@ -1,5 +1,6 @@
 package dev.wetweaks.client
 
+import dev.wetweaks.client.onlyplace.OnlyPlaceDisplay
 import net.minecraft.client.Minecraft
 import org.polyfrost.oneconfig.api.event.v1.eventHandler
 import org.polyfrost.oneconfig.api.event.v1.events.TickEvent
@@ -14,6 +15,9 @@ import org.polyfrost.oneconfig.api.event.v1.events.TickEvent
  * flicker and drains over a second after release.
  *
  * It also anchors the RMB key strobe: [beatNanos] is the time of the last tick FastPlace placed on.
+ *
+ * The EvergreenHUD hooks only call this object; OnlyPlace's display ([OnlyPlaceDisplay]) is
+ * consulted first in [activeClicks] and [rmbStrobe].
  */
 object FastPlaceCps {
     private const val WINDOW_NS = 1_000_000_000L
@@ -35,7 +39,7 @@ object FastPlaceCps {
         val mc = Minecraft.getInstance()
         val player = mc.player
         val placing = WeTweaksConfig.FastPlace.enabled && player != null && mc.screen == null &&
-            mc.options.keyUse.isDown && !player.hasItemInUse()
+            mc.options.keyUse.isDown && !player.hasItemInUse() && !OnlyPlaceDisplay.blocking
         if (!WeTweaksConfig.FastPlace.enabled) {
             clicks.clear()
             accumulator = 0.0
@@ -64,13 +68,17 @@ object FastPlaceCps {
     }
 
     /**
-     * The simulated click list while it should replace the real right-click count (FastPlace on and
-     * simulated clicks in the last second), else null so EvergreenHUD counts real clicks.
+     * The click list that should replace the real right-click count, else null so EvergreenHUD
+     * counts real clicks: OnlyPlace's placements (OnlyPlace without FastPlace), or the simulated
+     * clicks (FastPlace on and simulated clicks in the last second). While OnlyPlace is blocking a
+     * placement the simulated list is used even when empty, so nothing is counted.
      */
     @JvmStatic
     fun activeClicks(): ArrayList<Long>? {
+        OnlyPlaceDisplay.clicksOverride()?.let { return it }
         if (!WeTweaksConfig.FastPlace.enabled) return null
         prune()
+        if (OnlyPlaceDisplay.blocking) return clicks
         return if (clicks.isEmpty()) null else clicks
     }
 
@@ -81,6 +89,7 @@ object FastPlaceCps {
      */
     @JvmStatic
     fun rmbStrobe(): Boolean? {
+        OnlyPlaceDisplay.rmbOverride()?.let { return it }
         val beat = beatNanos
         if (beat == 0L || !WeTweaksConfig.FastPlace.enabled) return null
         val since = System.nanoTime() - beat
